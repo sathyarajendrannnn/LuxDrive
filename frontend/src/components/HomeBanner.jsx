@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import heroImage from "../assets/hero.jpg";
 
 export default function HomeBanner() {
   const wrapRef = useRef(null);
   const bgRef = useRef(null);
   const [mouse, setMouse] = useState({ x: 0.5, y: 0.5 });
+  const navigate = useNavigate(); // Add this
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -80,10 +82,17 @@ export default function HomeBanner() {
               Experience unparalleled luxury and performance with our exclusive collection of premium vehicles
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="px-8 py-4 bg-white text-black font-semibold rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:-translate-y-1 shadow-lg">
+              {/* Updated button with navigation */}
+              <button 
+                onClick={() => navigate("/cars")}
+                className="px-8 py-4 bg-white text-black font-semibold rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:-translate-y-1 shadow-lg"
+              >
                 Explore Collection
               </button>
-              <button className="px-8 py-4 border-2 border-white text-white font-semibold rounded-lg hover:bg-white hover:text-black transition-all duration-300 transform hover:-translate-y-1">
+              <button 
+                onClick={() => navigate("/cars")}
+                className="px-8 py-4 border-2 border-white text-white font-semibold rounded-lg hover:bg-white hover:text-black transition-all duration-300 transform hover:-translate-y-1"
+              >
                 Book Your Drive
               </button>
             </div>

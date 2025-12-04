@@ -1,18 +1,36 @@
 import React, { useState } from "react";
 import { FaBars, FaTimes, FaUserCircle } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { isAuthenticated, user, logout } = useAuth();
+  const navigate = useNavigate();
 
   const toggleMenu = () => setIsOpen(!isOpen);
 
+  // Remove "Contact" from navItems
   const navItems = [
     { title: "Home", link: "/" },
     { title: "Cars", link: "/cars" },
-    { title: "Contact", link: "/contact" },
+    // { title: "Contact", link: "/contact" }, // REMOVED
   ];
+
+  const handleAuthClick = () => {
+    if (isAuthenticated) {
+      navigate('/profile');
+    } else {
+      navigate('/login');
+    }
+    setIsOpen(false);
+  };
+
+  const handleLogout = () => {
+    logout();
+    setIsOpen(false);
+    navigate('/');
+  };
 
   return (
     <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[90%] md:w-[80%] bg-transparent border border-gray-300 backdrop-blur-xl rounded-full shadow-lg z-50">
@@ -39,14 +57,37 @@ const Navbar = () => {
               </Link>
             ))}
 
-            {/* LOGIN BUTTON */}
-            <button
-              onClick={() => setIsLoggedIn(!isLoggedIn)}
-              className="flex items-center space-x-2 bg-white text-black px-6 py-2 rounded-full border hover:border-white hover:bg-black hover:text-white transition"
-            >
-              <FaUserCircle className="h-5 w-5" />
-              <span>{isLoggedIn ? "Sign Out" : "Login"}</span>
-            </button>
+            {/* AUTH BUTTON */}
+            {isAuthenticated ? (
+              <div className="flex items-center space-x-4">
+                <Link
+                  to="/profile"
+                  className="flex items-center space-x-2 text-gray-300 hover:text-white transition"
+                >
+                  <img 
+                    src={user?.avatar} 
+                    alt={user?.name} 
+                    className="w-8 h-8 rounded-full"
+                  />
+                  <span>{user?.name}</span>
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center space-x-2 bg-white text-black px-4 py-2 rounded-full border hover:border-white hover:bg-black hover:text-white transition"
+                >
+                  <FaUserCircle className="h-5 w-5" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={handleAuthClick}
+                className="flex items-center space-x-2 bg-white text-black px-6 py-2 rounded-full border hover:border-white hover:bg-black hover:text-white transition"
+              >
+                <FaUserCircle className="h-5 w-5" />
+                <span>Login</span>
+              </button>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -74,16 +115,39 @@ const Navbar = () => {
               </Link>
             ))}
 
-            <button
-              onClick={() => {
-                setIsLoggedIn(!isLoggedIn);
-                setIsOpen(false);
-              }}
-              className="w-full flex items-center justify-center space-x-2 bg-black text-white px-6 py-3 rounded-full border border-black hover:bg-gray-800 transition mt-3"
-            >
-              <FaUserCircle className="h-5 w-5" />
-              <span>{isLoggedIn ? "Sign Out" : "Login"}</span>
-            </button>
+            {isAuthenticated ? (
+              <>
+                <Link
+                  to="/profile"
+                  onClick={() => setIsOpen(false)}
+                  className="block text-black px-4 py-3 rounded-lg hover:bg-gray-100 transition"
+                >
+                  <div className="flex items-center gap-2">
+                    <img 
+                      src={user?.avatar} 
+                      alt={user?.name} 
+                      className="w-6 h-6 rounded-full"
+                    />
+                    <span>Profile</span>
+                  </div>
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="w-full flex items-center justify-center space-x-2 bg-black text-white px-6 py-3 rounded-full border border-black hover:bg-gray-800 transition mt-3"
+                >
+                  <FaUserCircle className="h-5 w-5" />
+                  <span>Sign Out</span>
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={handleAuthClick}
+                className="w-full flex items-center justify-center space-x-2 bg-black text-white px-6 py-3 rounded-full border border-black hover:bg-gray-800 transition mt-3"
+              >
+                <FaUserCircle className="h-5 w-5" />
+                <span>Login</span>
+              </button>
+            )}
           </div>
         )}
       </div>

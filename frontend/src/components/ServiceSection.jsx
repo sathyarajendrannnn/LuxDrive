@@ -1,6 +1,6 @@
 import React from "react";
 import { MoveRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom"; // Change from Link to useNavigate
 import { motion } from "framer-motion";
 
 import sedan from "../assets/sedan.jpg";
@@ -17,6 +17,8 @@ import weekend from "../assets/weekend.jpg";
 import events from "../assets/events.jpg";
 
 export default function ServiceSection() {
+  const navigate = useNavigate(); // Add this hook
+
   const services = [
     { title: "Luxury Sedans", img: sedan, desc: "Premium comfort, smooth performance, and a refined driving experience." },
     { title: "SUVs & Crossovers", img: suv, desc: "Spacious, safe, and versatile vehicles ideal for families and adventures." },
@@ -75,7 +77,8 @@ export default function ServiceSection() {
                 rotateY: -10,
                 scale: 1.06,
               }}
-              className="group relative overflow-hidden rounded-3xl bg-[#111] border border-white/10 hover:border-white/40 transition-all"
+              onClick={() => navigate("/cars")} // Add click handler
+              className="group relative overflow-hidden rounded-3xl bg-[#111] border border-white/10 hover:border-white/40 transition-all cursor-pointer" // Add cursor-pointer
               style={{ transformStyle: "preserve-3d" }}
             >
               <div className="absolute inset-0 bg-cover bg-center opacity-60 group-hover:opacity-90 transition-all duration-500"
@@ -98,12 +101,12 @@ export default function ServiceSection() {
 
         {/* CTA */}
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="flex justify-end mt-12">
-          <Link
-            to="/fleet"
+          <button
+            onClick={() => navigate("/cars")} // Change to button with onClick
             className="inline-flex items-center gap-2 px-6 py-3 text-lg bg-white/5 border border-white/20 backdrop-blur-lg rounded-xl hover:bg-white hover:text-black transition-all"
           >
             View All Cars <MoveRight size={20} />
-          </Link>
+          </button>
         </motion.div>
 
         {/* ---------------- Occasion Cards ---------------- */}
@@ -131,7 +134,8 @@ export default function ServiceSection() {
                 transition={{ duration: 0.55, delay: i * 0.1 }}
                 viewport={{ once: true }}
                 whileHover={{ rotateX: 6, rotateY: -6, scale: 1.04 }}
-                className="group relative rounded-2xl overflow-hidden bg-[#111]/70 border border-white/10 hover:border-white/30 backdrop-blur-md"
+                onClick={() => navigate("/cars")} // Add click handler
+                className="group relative rounded-2xl overflow-hidden bg-[#111]/70 border border-white/10 hover:border-white/30 backdrop-blur-md cursor-pointer" // Add cursor-pointer
                 style={{ transformStyle: "preserve-3d" }}
               >
                 <img src={item.img}
@@ -146,12 +150,12 @@ export default function ServiceSection() {
           </div>
 
           <div className="flex justify-end mt-12">
-            <Link
-              to="/services"
+            <button
+              onClick={() => navigate("/cars")} // Change to button with onClick
               className="px-6 py-3 rounded-full text-sm bg-white/10 border border-white/20 hover:bg-white/20 transition-all backdrop-blur-md flex items-center gap-2"
             >
               See All Cars <MoveRight className="w-4 h-4" />
-            </Link>
+            </button>
           </div>
         </motion.div>
 

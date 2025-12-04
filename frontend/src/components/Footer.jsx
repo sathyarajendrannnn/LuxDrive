@@ -21,10 +21,10 @@ export default function Footer() {
         <div>
           <h3 className="text-lg font-semibold mb-4 text-white">Quick Links</h3>
           <ul className="space-y-2 text-gray-400 text-sm">
-            <li><Link to="/fleet">Fleet</Link></li>
-            <li><Link to="/services">Services</Link></li>
-            <li><Link to="/pricing">Pricing</Link></li>
-            <li><Link to="/contact">Contact</Link></li>
+            <li><Link to="/cars">Fleet</Link></li>
+            <li><Link to="/login">Login</Link></li>
+            <li><Link to="/signup">Sign Up</Link></li>
+            {/* Removed: <li><Link to="/contact">Contact</Link></li> */}
           </ul>
         </div>
 

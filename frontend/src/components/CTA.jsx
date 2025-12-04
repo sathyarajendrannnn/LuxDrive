@@ -1,4 +1,5 @@
 import React, { Suspense, useState } from "react";
+import { useNavigate } from "react-router-dom"; // Add this import
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Environment } from "@react-three/drei";
 import { Model } from "./Model";
@@ -21,6 +22,7 @@ function FallbackCar() {
 
 const CTA = () => {
   const [canvasLoaded, setCanvasLoaded] = useState(false);
+  const navigate = useNavigate(); // Add this hook
 
   return (
     <section
@@ -184,6 +186,7 @@ const CTA = () => {
             marginTop: "16px",
           }}>
             <button
+              onClick={() => navigate("/cars")} // Add onClick handler
               style={{
                 backgroundColor: "transparent",
                 color: "#ffffff",
