@@ -37,6 +37,7 @@ const CTA = () => {
         position: "relative",
         overflow: "hidden",
         borderBottom: "1px solid #333",
+        marginTop: "-30px",
       }}
     >
       {/* Background texture */}

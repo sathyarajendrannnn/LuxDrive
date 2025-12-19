@@ -1,23 +1,24 @@
 import React from "react";
 import { MoveRight } from "lucide-react";
-import { useNavigate } from "react-router-dom"; // Change from Link to useNavigate
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
 import sedan from "../assets/sedan.jpg";
 import suv from "../assets/suv.jpg";
 import ev from "../assets/ev.jpg";
-
 import coupe from "../assets/coupe.jpg";
 import luxury from "../assets/luxury.jpg";
 import sports from "../assets/sports.jpg";
-
 import business from "../assets/business.jpg";
 import family from "../assets/family.jpg";
 import weekend from "../assets/weekend.jpg";
 import events from "../assets/events.jpg";
 
+// Import the video
+import carVideo from "../assets/car.mp4";
+
 export default function ServiceSection() {
-  const navigate = useNavigate(); // Add this hook
+  const navigate = useNavigate();
 
   const services = [
     { title: "Luxury Sedans", img: sedan, desc: "Premium comfort, smooth performance, and a refined driving experience." },
@@ -57,7 +58,7 @@ export default function ServiceSection() {
             Premium Services
           </h2>
 
-          <div className="w-24 h-[3px] bg-white mt-4 rounded-full shadow-[0_0_25px_white]" />
+          <div className="w-35 h-[3px] bg-white mt-4 rounded-full shadow-[0_0_25px_white]" />
           <p className="text-gray-300 mt-5 max-w-2xl text-lg">
             Discover vehicles crafted for luxury, performance, and world-class experience.
           </p>
@@ -77,8 +78,8 @@ export default function ServiceSection() {
                 rotateY: -10,
                 scale: 1.06,
               }}
-              onClick={() => navigate("/cars")} // Add click handler
-              className="group relative overflow-hidden rounded-3xl bg-[#111] border border-white/10 hover:border-white/40 transition-all cursor-pointer" // Add cursor-pointer
+              onClick={() => navigate("/cars")}
+              className="group relative overflow-hidden rounded-3xl bg-[#111] border border-white/10 hover:border-white/40 transition-all cursor-pointer"
               style={{ transformStyle: "preserve-3d" }}
             >
               <div className="absolute inset-0 bg-cover bg-center opacity-60 group-hover:opacity-90 transition-all duration-500"
@@ -102,11 +103,51 @@ export default function ServiceSection() {
         {/* CTA */}
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="flex justify-end mt-12">
           <button
-            onClick={() => navigate("/cars")} // Change to button with onClick
+            onClick={() => navigate("/cars")}
             className="inline-flex items-center gap-2 px-6 py-3 text-lg bg-white/5 border border-white/20 backdrop-blur-lg rounded-xl hover:bg-white hover:text-black transition-all"
           >
             View All Cars <MoveRight size={20} />
           </button>
+        </motion.div>
+
+        {/* ---------------- VIDEO SECTION ---------------- */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          viewport={{ once: true }}
+          className="mt-10"
+        >
+          <h2 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-white via-gray-300 to-gray-100 bg-clip-text text-transparent mb-6">
+            Experience Luxury in Motion
+          </h2>
+          <div className="w-40 h-[3px] bg-white mt-4 rounded-full shadow-[0_0_25px_white]" /><br>
+          </br>
+          <p className="text-gray-400 max-w-xl mb-10">
+            Watch our premium fleet in action — elegance and performance combined.
+          </p>
+
+          <div className="relative rounded-3xl overflow-hidden border border-white/20 group">
+            <video
+              className="w-full h-auto max-h-[600px] object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+            >
+              <source src={carVideo} type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+            
+            {/* Overlay gradient for better text visibility if needed */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            
+            {/* Optional play/pause controls overlay */}
+            <div className="absolute bottom-6 right-6 flex items-center gap-2 bg-black/50 backdrop-blur-sm px-4 py-2 rounded-full">
+              <span className="text-sm text-gray-300">Auto-play</span>
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            </div>
+          </div>
         </motion.div>
 
         {/* ---------------- Occasion Cards ---------------- */}
@@ -115,11 +156,13 @@ export default function ServiceSection() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
-          className="mt-32"
+          className="mt-20"
         >
           <h2 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-white via-gray-300 to-gray-100 bg-clip-text text-transparent mb-6">
             Perfect Ride for Every Occasion
           </h2>
+          <div className="w-40 h-[3px] bg-white mt-4 rounded-full shadow-[0_0_25px_white]" /><br>
+          </br>
 
           <p className="text-gray-400 max-w-xl mb-10">
             Business, family, travel or celebrations — we have the perfect vehicle.
@@ -134,8 +177,8 @@ export default function ServiceSection() {
                 transition={{ duration: 0.55, delay: i * 0.1 }}
                 viewport={{ once: true }}
                 whileHover={{ rotateX: 6, rotateY: -6, scale: 1.04 }}
-                onClick={() => navigate("/cars")} // Add click handler
-                className="group relative rounded-2xl overflow-hidden bg-[#111]/70 border border-white/10 hover:border-white/30 backdrop-blur-md cursor-pointer" // Add cursor-pointer
+                onClick={() => navigate("/cars")}
+                className="group relative rounded-2xl overflow-hidden bg-[#111]/70 border border-white/10 hover:border-white/30 backdrop-blur-md cursor-pointer"
                 style={{ transformStyle: "preserve-3d" }}
               >
                 <img src={item.img}
@@ -149,9 +192,9 @@ export default function ServiceSection() {
             ))}
           </div>
 
-          <div className="flex justify-end mt-12">
+          <div className="flex justify-end mt-8">
             <button
-              onClick={() => navigate("/cars")} // Change to button with onClick
+              onClick={() => navigate("/cars")}
               className="px-6 py-3 rounded-full text-sm bg-white/10 border border-white/20 hover:bg-white/20 transition-all backdrop-blur-md flex items-center gap-2"
             >
               See All Cars <MoveRight className="w-4 h-4" />
@@ -160,7 +203,7 @@ export default function ServiceSection() {
         </motion.div>
 
         {/* ---------------- PREMIUM FEATURE CARDS ---------------- */}
-        <div className="grid md:grid-cols-3 gap-8 mt-24">
+        <div className="grid md:grid-cols-3 gap-8 mt-20">
           {premiumCards.map((card, i) => (
             <motion.div
               key={i}
