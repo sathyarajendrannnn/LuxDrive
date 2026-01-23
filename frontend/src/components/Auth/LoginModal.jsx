@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Lock, Mail, User } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 const LoginModal = ({ isOpen, onClose, redirectTo = "/", message = "Please login to continue" }) => {
@@ -13,34 +14,35 @@ const LoginModal = ({ isOpen, onClose, redirectTo = "/", message = "Please login
   
   const { login, signup } = useAuth();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
+  // In LoginModal.jsx, update handleSubmit function:
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+  setError("");
 
-    try {
-      let result;
-      if (isLogin) {
-        result = await login(email, password);
-      } else {
-        result = await signup(name, email, password);
-      }
-
-      if (result.success) {
-        onClose();
-        // If there's a redirectTo, navigate there
-        if (redirectTo && redirectTo !== "/") {
-          window.location.href = redirectTo;
-        }
-      } else {
-        setError(result.error || 'Authentication failed');
-      }
-    } catch (err) {
-      setError('Something went wrong. Please try again.');
-    } finally {
-      setLoading(false);
+  try {
+    let result;
+    if (isLogin) {
+      result = await login(email, password);
+    } else {
+      result = await signup(name, email, password);
     }
-  };
+
+    if (result.success) {
+      onClose(); // Close the modal
+         const navigate = useNavigate();
+      if (redirectTo && redirectTo !== window.location.pathname) {
+        navigate(redirectTo);
+      }
+    } else {
+      setError(result.error || 'Authentication failed');
+    }
+  } catch (err) {
+    setError('Something went wrong. Please try again.');
+  } finally {
+    setLoading(false);
+  }
+};
 
   if (!isOpen) return null;
 

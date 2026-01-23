@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Lock, Mail, User, ArrowLeft } from 'lucide-react';
+import { useLocation } from "react-router-dom";
 
 const AuthForm = ({ isLogin }) => {
   const [email, setEmail] = useState('');
@@ -13,30 +14,33 @@ const AuthForm = ({ isLogin }) => {
   const { login, signup } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+// In AuthForm.jsx, update handleSubmit function:
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+  setError('');
 
-    try {
-      let result;
-      if (isLogin) {
-        result = await login(email, password);
-      } else {
-        result = await signup(name, email, password);
-      }
-
-      if (result.success) {
-        navigate('/');
-      } else {
-        setError(result.error || 'Authentication failed');
-      }
-    } catch (err) {
-      setError('Something went wrong. Please try again.');
-    } finally {
-      setLoading(false);
+  try {
+    let result;
+    if (isLogin) {
+      result = await login(email, password);
+    } else {
+      result = await signup(name, email, password);
     }
-  };
+
+    if (result.success) {
+      const location = useLocation();
+      const from = location.state?.from?.pathname || '/';
+      navigate(from, { replace: true });
+    } else {
+      setError(result.error || 'Authentication failed');
+    }
+  } catch (err) {
+    setError(err.message || 'Something went wrong. Please try again.');
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-gray-900 via-black to-gray-900 border border-white/10 p-8 shadow-2xl">
@@ -68,6 +72,7 @@ const AuthForm = ({ isLogin }) => {
             {error}
           </div>
         )}
+        
 
         {!isLogin && (
           <div className="space-y-2">

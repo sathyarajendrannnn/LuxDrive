@@ -1,28 +1,21 @@
-import React, { useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import LoginModal from './LoginModal';
+// src/components/Auth/ProtectedRoute.jsx
+import React, { useState } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext"; // Fixed import path
+import LoginModal from "./LoginModal";
 
 const ProtectedRoute = ({ children, showModal = true }) => {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
   const [showLoginModal, setShowLoginModal] = useState(!isAuthenticated && showModal);
 
-  // In ProtectedRoute.jsx
-if (isAuthenticated) {
-  return children; // Shows the page
-}
+  // If authenticated, show children
+  if (isAuthenticated) {
+    return children;
+  }
 
-// If not authenticated, shows login modal
-return (
-  <>
-    <LoginModal isOpen={showLoginModal} />
-    {/* Blurred background content */}
-  </>
-);
-
+  // If not authenticated and showModal is false, redirect to login page
   if (!showModal) {
-    // Redirect to login page
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

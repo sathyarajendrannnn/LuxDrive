@@ -50,8 +50,12 @@ const ProfilePage = () => {
               <div className="bg-gradient-to-br from-gray-900 via-black to-gray-900 border border-white/10 rounded-2xl p-8">
                 <div className="flex flex-col items-center text-center">
                   <div className="relative mb-6">
-                    <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white/10">
-                      <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                    <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white/10 bg-gradient-to-br from-amber-500 to-yellow-400 flex items-center justify-center">
+                      {user.avatar ? (
+                        <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <User className="w-16 h-16 text-black" />
+                      )}
                     </div>
                     <button className="absolute bottom-2 right-2 p-2 bg-amber-500 text-black rounded-full hover:bg-amber-600">
                       <Edit2 className="w-4 h-4" />
@@ -63,7 +67,7 @@ const ProfilePage = () => {
                   
                   <div className="flex gap-4 mb-6">
                     <div className="text-center">
-                      <div className="text-lg font-bold">{mockBookings.length}</div>
+                      <div className="text-lg font-bold">{bookings.length}</div>
                       <div className="text-sm text-gray-400">Bookings</div>
                     </div>
                     <div className="text-center">
