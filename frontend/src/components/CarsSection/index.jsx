@@ -1,23 +1,45 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom"; // Add this import
-import { carsData } from "../../data/carsData";
 import CarCard from "./CarCard";
 import CarModal from "./CarModal";
+
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5002';
 
 const CarsSection = () => {
   const navigate = useNavigate(); // Add this
   const [selectedCar, setSelectedCar] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBrand, setSelectedBrand] = useState("All");
+  const [cars, setCars] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    setLoading(true);
+    fetch(`${API_BASE}/api/cars`)
+      .then(res => res.json())
+      .then(data => {
+        if (!mounted) return;
+        setCars(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        if (!mounted) return;
+        setError('Failed to load cars');
+        setLoading(false);
+      });
+    return () => { mounted = false };
+  }, []);
 
   // Get unique brands
-  const brands = ["All", ...new Set(carsData.map(car => car.brand))];
+  const brands = ["All", ...new Set(cars.map(car => car.brand))];
 
   // Filter cars
-  const filteredCars = carsData.filter(car => {
+  const filteredCars = cars.filter(car => {
     const matchesSearch = car.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         car.description.toLowerCase().includes(searchTerm.toLowerCase());
+                         (car.description || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesBrand = selectedBrand === "All" || car.brand === selectedBrand;
     return matchesSearch && matchesBrand;
   });
@@ -87,24 +109,28 @@ const CarsSection = () => {
           {/* Stats */}
           <div className="flex justify-center gap-8 text-center">
             <div>
-              <div className="text-3xl font-bold text-white">{carsData.length}</div>
+              <div className="text-3xl font-bold text-white">{cars.length}</div>
               <div className="text-gray-400">Premium Cars</div>
             </div>
             <div className="h-12 w-px bg-white/10" />
             <div>
-              <div className="text-3xl font-bold text-white">{new Set(carsData.map(c => c.brand)).size}</div>
+              <div className="text-3xl font-bold text-white">{new Set(cars.map(c => c.brand)).size}</div>
               <div className="text-gray-400">Brands</div>
             </div>
             <div className="h-12 w-px bg-white/10" />
             <div>
-              <div className="text-3xl font-bold text-white">{Math.min(...carsData.map(c => c.price))}</div>
+              <div className="text-3xl font-bold text-white">{cars.length ? Math.min(...cars.map(c => c.price)) : '-'}</div>
               <div className="text-gray-400">From Price/Day</div>
             </div>
           </div>
         </motion.div>
 
         {/* Cars Grid */}
-        {filteredCars.length > 0 ? (
+        {loading ? (
+          <div className="text-center py-20 text-gray-400">Loading cars...</div>
+        ) : error ? (
+          <div className="text-center py-20 text-red-400">{error}</div>
+        ) : filteredCars.length > 0 ? (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

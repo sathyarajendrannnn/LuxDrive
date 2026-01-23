@@ -15,7 +15,8 @@ const BookingPage = () => {
   const location = useLocation();
   const { isAuthenticated } = useAuth();
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [car] = useState(location.state?.car || sampleCar);
+  const [car, setCar] = useState(location.state?.car || sampleCar);
+  const [loadingCar, setLoadingCar] = useState(false);
   const [bookingComplete, setBookingComplete] = useState(false);
   const [bookingDetails, setBookingDetails] = useState(null);
   const [totalDays, setTotalDays] = useState(1);
@@ -26,6 +27,20 @@ const BookingPage = () => {
       setShowLoginModal(true);
     }
   }, [isAuthenticated]);
+
+  // If navigated without state, try to load via ?id=
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    if (!location.state?.car && id) {
+      setLoadingCar(true);
+      fetch(`${import.meta.env.VITE_API_BASE || 'http://localhost:5002'}/api/cars/${id}`)
+        .then(res => res.json())
+        .then(data => setCar(data))
+        .catch(() => {})
+        .finally(() => setLoadingCar(false));
+    }
+  }, [location.search, location.state]);
 
   // Calculate total price
   const calculateTotalPrice = () => {

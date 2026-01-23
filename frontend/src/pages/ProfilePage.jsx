@@ -7,25 +7,31 @@ import { User, Calendar, Car, Settings, LogOut, Edit2, Bell, CreditCard } from '
 const ProfilePage = () => {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('bookings');
+  const [bookings, setBookings] = useState([]);
+  const [loadingBookings, setLoadingBookings] = useState(false);
+  const [bookingsError, setBookingsError] = useState(null);
 
-  const mockBookings = [
-    {
-      id: 1,
-      car: 'BMW 7 Series',
-      date: '2024-12-15',
-      status: 'Confirmed',
-      price: 897,
-      image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800'
-    },
-    {
-      id: 2,
-      car: 'Audi RS e-tron GT',
-      date: '2024-12-20',
-      status: 'Upcoming',
-      price: 1197,
-      image: 'https://images.unsplash.com/photo-1555212697-194d092e3b8f?auto=format&fit=crop&w=800'
+  const loadBookings = async () => {
+    setLoadingBookings(true);
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_BASE || 'http://localhost:5002'}/api/bookings`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('luxedrive_token')}` }
+      });
+      if (!res.ok) throw new Error('Failed to load bookings');
+      const data = await res.json();
+      setBookings(data);
+    } catch (err) {
+      setBookingsError('Failed to load bookings');
+    } finally {
+      setLoadingBookings(false);
     }
-  ];
+  };
+
+  React.useEffect(() => {
+    if (activeTab === 'bookings' && user) {
+      loadBookings();
+    }
+  }, [activeTab, user]);
 
   if (!user) {
     return null;
@@ -111,25 +117,33 @@ const ProfilePage = () => {
                 {activeTab === 'bookings' && (
                   <div className="space-y-6">
                     <h2 className="text-2xl font-bold mb-6">My Bookings</h2>
-                    {mockBookings.map(booking => (
-                      <div key={booking.id} className="flex items-center gap-4 p-4 bg-white/5 rounded-xl border border-white/10">
-                        <img src={booking.image} alt={booking.car} className="w-24 h-16 object-cover rounded-lg" />
-                        <div className="flex-1">
-                          <h3 className="font-semibold">{booking.car}</h3>
-                          <p className="text-sm text-gray-400">Booking Date: {booking.date}</p>
+                    {loadingBookings ? (
+                      <div className="text-gray-400">Loading bookings...</div>
+                    ) : bookingsError ? (
+                      <div className="text-red-400">{bookingsError}</div>
+                    ) : bookings.length === 0 ? (
+                      <div className="text-gray-400">You have no bookings yet.</div>
+                    ) : (
+                      bookings.map(booking => (
+                        <div key={booking.id} className="flex items-center gap-4 p-4 bg-white/5 rounded-xl border border-white/10">
+                          <img src={booking.car?.image || booking.car} alt={booking.car?.name || booking.car} className="w-24 h-16 object-cover rounded-lg" />
+                          <div className="flex-1">
+                            <h3 className="font-semibold">{booking.car?.name || booking.car}</h3>
+                            <p className="text-sm text-gray-400">Booking Date: {new Date(booking.createdAt).toLocaleDateString()}</p>
+                          </div>
+                          <div className="text-right">
+                            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                              booking.status === 'confirmed' 
+                                ? 'bg-emerald-500/20 text-emerald-400' 
+                                : 'bg-amber-500/20 text-amber-400'
+                            }`}>
+                              {booking.status}
+                            </span>
+                            <p className="text-lg font-bold mt-2">${booking.total}</p>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                            booking.status === 'Confirmed' 
-                              ? 'bg-emerald-500/20 text-emerald-400' 
-                              : 'bg-amber-500/20 text-amber-400'
-                          }`}>
-                            {booking.status}
-                          </span>
-                          <p className="text-lg font-bold mt-2">${booking.price}</p>
-                        </div>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 )}
 

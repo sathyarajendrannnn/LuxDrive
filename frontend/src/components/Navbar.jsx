@@ -57,6 +57,10 @@ const Navbar = () => {
               </Link>
             ))}
 
+            {user?.role === 'admin' && (
+              <Link to="/admin" className="text-amber-400 text-lg hover:text-amber-200">Admin</Link>
+            )}
+
             {/* AUTH BUTTON */}
             {isAuthenticated ? (
               <div className="flex items-center space-x-4">
@@ -71,6 +75,9 @@ const Navbar = () => {
                   />
                   <span>{user?.name}</span>
                 </Link>
+                {user?.role === 'admin' && (
+                  <Link to="/admin" className="text-amber-500 hover:text-amber-400">Admin</Link>
+                )}
                 <button
                   onClick={handleLogout}
                   className="flex items-center space-x-2 bg-white text-black px-4 py-2 rounded-full border hover:border-white hover:bg-black hover:text-white transition"

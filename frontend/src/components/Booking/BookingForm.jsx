@@ -29,17 +29,111 @@ const BookingForm = ({ car, onBookingSubmit }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    onBookingSubmit({
-      ...formData,
-      car: car.name,
-      totalPrice: car.price * calculateDays() + (formData.insurance ? 49 : 0) + (formData.concierge ? 29 : 0)
-    });
-    
-    setIsSubmitting(false);
+
+    try {
+      // Resolve carId: prefer car.id, fallback to lookup by name
+      let carId = car?.id;
+      if (!carId) {
+        // try to find car by name from API
+        const res = await fetch(`${import.meta.env.VITE_API_BASE || 'http://localhost:5002'}/api/cars`);
+        if (res.ok) {
+          const list = await res.json();
+          const found = list.find(c => c.name === car.name);
+          if (found) carId = found.id;
+        }
+      }
+
+      const totalPrice = car.price * calculateDays() + (formData.insurance ? 49 : 0) + (formData.concierge ? 29 : 0);
+
+      if (carId) {
+        // Create a Razorpay order and pending booking on the server
+        try {
+          const token = localStorage.getItem('luxedrive_token');
+          const res = await fetch(`${import.meta.env.VITE_API_BASE || 'http://localhost:5002'}/api/payments/create-order`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {})
+            },
+            body: JSON.stringify({ carId, startDate: formData.pickupDate, endDate: formData.dropoffDate })
+          });
+
+          if (!res.ok) {
+            const e = await res.json().catch(() => ({ error: 'Order creation failed' }));
+            throw new Error(e.error || 'Order creation failed');
+          }
+
+          const { orderId, keyId, amount, bookingId } = await res.json();
+
+          // load Razorpay script
+          await new Promise((resolve, reject) => {
+            if (window.Razorpay) return resolve();
+            const s = document.createElement('script');
+            s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            s.onload = resolve;
+            s.onerror = reject;
+            document.body.appendChild(s);
+          });
+
+          const options = {
+            key: keyId,
+            amount: amount,
+            currency: 'INR',
+            name: 'LuxDrive',
+            description: `Booking for ${car.name}`,
+            order_id: orderId,
+            handler: async function (response) {
+              try {
+                const verifyRes = await fetch(`${import.meta.env.VITE_API_BASE || 'http://localhost:5002'}/api/payments/verify`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { Authorization: `Bearer ${token}` } : {})
+                  },
+                  body: JSON.stringify({ razorpay_order_id: response.razorpay_order_id, razorpay_payment_id: response.razorpay_payment_id, razorpay_signature: response.razorpay_signature, bookingId })
+                });
+
+                if (!verifyRes.ok) {
+                  const e = await verifyRes.json().catch(() => ({ error: 'Verification failed' }));
+                  throw new Error(e.error || 'Verification failed');
+                }
+
+                const verified = await verifyRes.json();
+                // Optionally fetch booking details or trust verified.booking
+                onBookingSubmit({ ...formData, booking: verified.booking || { id: bookingId, status: 'confirmed' }, totalPrice });
+              } catch (err) {
+                alert(err.message || 'Payment verification failed');
+              }
+            },
+            prefill: {
+              name: formData.fullName,
+              email: formData.email,
+              contact: formData.phoneNumber
+            },
+            theme: { color: '#F59E0B' }
+          };
+
+          const rzp = new window.Razorpay(options);
+          rzp.open();
+        } catch (err) {
+          alert(err.message || 'Payment process failed');
+        }
+      } else {
+        // Fallback: save booking locally if backend cannot be used
+        onBookingSubmit({
+          ...formData,
+          car: car.name,
+          totalPrice,
+          id: Date.now(),
+          bookingDate: new Date().toISOString(),
+          status: 'confirmed'
+        });
+      }
+    } catch (err) {
+      alert(err.message || 'Booking failed');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const calculateDays = () => {
