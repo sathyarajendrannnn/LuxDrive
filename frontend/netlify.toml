@@ -1,0 +1,23 @@
+[build]
+  command = "npm run build"
+  functions = "netlify/functions"
+  publish = "dist"
+
+[env]
+  [env.production]
+    VITE_API_BASE = "https://your-backend-api-url.com"
+    VITE_RAZORPAY_KEY = "rzp_live_YOUR_LIVE_KEY"
+  
+  [env.development]
+    VITE_API_BASE = "http://localhost:5002"
+    VITE_RAZORPAY_KEY = "rzp_test_YOUR_TEST_KEY"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[dev]
+  framework = "vite"
+  command = "npm run dev"
+  port = 5173
