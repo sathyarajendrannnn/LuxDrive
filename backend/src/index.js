@@ -9,7 +9,19 @@ const carRoutes = require('./routes/cars');
 const bookingRoutes = require('./routes/bookings');
 const paymentsRoutes = require('./routes/payments');
 
-app.use(cors());
+// Configure CORS for development and production
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://localhost:5002',
+  'https://lux-drive-car.vercel.app',
+  process.env.FRONTEND_URL,
+].filter(Boolean);
+
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true
+}));
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
